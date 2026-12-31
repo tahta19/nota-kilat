@@ -1,16 +1,18 @@
 import { useState, useRef } from 'react';
-import { X, Upload, Trash2, Store, Save, PenTool } from 'lucide-react';
+import { X, Upload, Trash2, Store, Save, PenTool, Stamp } from 'lucide-react';
 import { BUSINESS_CONFIG } from '../config/businessConfig';
 
-export default function BusinessSettingsModal({ isOpen, onClose, business, onSave }) {
+export default function BusinessSettingsModal({ isOpen, onClose, business, onSave, t }) {
   const [form, setForm] = useState(business);
   const [error, setError] = useState('');
   const [sigError, setSigError] = useState('');
-  const [sigTab, setSigTab] = useState('draw'); // 'draw' | 'upload'
+  const [stampError, setStampError] = useState('');
+  const [sigTab, setSigTab] = useState('draw');
   const [isDrawing, setIsDrawing] = useState(false);
 
   const fileInputRef = useRef(null);
   const sigFileInputRef = useRef(null);
+  const stampFileInputRef = useRef(null);
   const canvasRef = useRef(null);
 
   if (!isOpen) return null;
@@ -35,7 +37,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
       return;
     }
     if (file.size > 1.5 * 1024 * 1024) {
-      setError('Ukuran logo maksimal 1.5 MB agar aman disimpan di browser.');
+      setError('Ukuran logo maksimal 1.5 MB.');
       return;
     }
     setError('');
@@ -54,7 +56,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setSigError('File TTD harus berupa gambar (PNG/JPG/WebP).');
+      setSigError('File TTD harus berupa gambar.');
       return;
     }
     if (file.size > 1 * 1024 * 1024) {
@@ -67,7 +69,30 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
     reader.readAsDataURL(file);
   };
 
-  // --- Gambar TTD di Canvas ---
+  // --- Upload Stempel ---
+  const handleStampUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setStampError('File stempel harus berupa gambar.');
+      return;
+    }
+    if (file.size > 1 * 1024 * 1024) {
+      setStampError('Ukuran file stempel maksimal 1 MB.');
+      return;
+    }
+    setStampError('');
+    const reader = new FileReader();
+    reader.onloadend = () => handleChange('stampUrl', reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveStamp = () => {
+    handleChange('stampUrl', '');
+    if (stampFileInputRef.current) stampFileInputRef.current.value = '';
+  };
+
+  // --- Canvas TTD ---
   const getCoords = (e) => {
     const canvas = canvasRef.current;
     const rect = canvas.getBoundingClientRect();
@@ -104,8 +129,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
   const stopDraw = () => {
     if (!isDrawing) return;
     setIsDrawing(false);
-    const dataUrl = canvasRef.current.toDataURL('image/png');
-    handleChange('signatureUrl', dataUrl);
+    handleChange('signatureUrl', canvasRef.current.toDataURL('image/png'));
   };
 
   const clearCanvas = () => {
@@ -119,9 +143,10 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
   };
 
   const handleResetDefault = () => {
-    setForm({ ...BUSINESS_CONFIG, logoUrl: '', signatureUrl: '' });
+    setForm({ ...BUSINESS_CONFIG, logoUrl: '', signatureUrl: '', stampUrl: '' });
     setError('');
     setSigError('');
+    setStampError('');
   };
 
   const handleSubmit = (e) => {
@@ -145,18 +170,16 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
             </div>
             <div>
               <h2 className="font-headline text-sm font-bold text-slate-900">
-                Pengaturan Profil Toko
+                {t.modalTitle}
               </h2>
-              <p className="text-[11px] text-slate-500">
-                Tersimpan otomatis di browser Anda
-              </p>
+              <p className="text-[11px] text-slate-500">{t.modalSubtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors"
-            aria-label="Tutup"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -170,7 +193,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               {form.logoUrl ? (
                 <img
                   src={form.logoUrl}
-                  alt="Logo Usaha"
+                  alt="Logo"
                   className="w-full h-full object-contain p-1"
                 />
               ) : (
@@ -178,10 +201,8 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-slate-900">Logo Usaha</p>
-              <p className="text-[11px] text-slate-500 mb-2">
-                PNG/JPG/WebP, maks. 1.5 MB
-              </p>
+              <p className="text-xs font-semibold text-slate-900">{t.logoTitle}</p>
+              <p className="text-[11px] text-slate-500 mb-2">{t.logoHint}</p>
               <div className="flex items-center gap-2">
                 <input
                   ref={fileInputRef}
@@ -196,7 +217,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  Pilih Logo
+                  {t.chooseLogo}
                 </button>
                 {form.logoUrl && (
                   <button
@@ -205,7 +226,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    Hapus
+                    {t.remove}
                   </button>
                 )}
               </div>
@@ -216,7 +237,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
           {/* Identitas Toko */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="flex flex-col gap-1">
-              <span className={labelClass}>Nama Usaha / Toko</span>
+              <span className={labelClass}>{t.bizName}</span>
               <input
                 type="text"
                 value={form.name}
@@ -225,7 +246,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className={labelClass}>No. WhatsApp Usaha</span>
+              <span className={labelClass}>{t.bizWa}</span>
               <input
                 type="text"
                 value={form.whatsapp}
@@ -234,7 +255,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               />
             </label>
             <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className={labelClass}>Alamat Lengkap</span>
+              <span className={labelClass}>{t.bizAddress}</span>
               <textarea
                 rows={2}
                 value={form.address}
@@ -247,11 +268,11 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
           {/* Info Bank */}
           <div className="pt-4 border-t border-slate-100">
             <h3 className="text-xs font-semibold text-slate-900 mb-3">
-              Rekening Pembayaran
+              {t.bankSection}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Nama Bank</span>
+                <span className={labelClass}>{t.bankName}</span>
                 <input
                   type="text"
                   value={form.bank.name}
@@ -260,7 +281,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>No. Rekening</span>
+                <span className={labelClass}>{t.accountNum}</span>
                 <input
                   type="text"
                   value={form.bank.accountNumber}
@@ -269,7 +290,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Atas Nama</span>
+                <span className={labelClass}>{t.accountHolder}</span>
                 <input
                   type="text"
                   value={form.bank.accountHolder}
@@ -280,10 +301,10 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
             </div>
           </div>
 
-          {/* Syarat & Tanda Tangan */}
+          {/* Syarat, TTD & Stempel */}
           <div className="pt-4 border-t border-slate-100 space-y-4">
             <label className="flex flex-col gap-1">
-              <span className={labelClass}>Syarat &amp; Ketentuan</span>
+              <span className={labelClass}>{t.terms}</span>
               <textarea
                 rows={2}
                 value={form.terms}
@@ -292,11 +313,11 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               />
             </label>
 
-            {/* Tanda Tangan (Gambar / Upload) */}
+            {/* Tanda Tangan */}
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-900">
-                  Tanda Tangan (Opsional)
+                  {t.sigTitle}
                 </span>
                 <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-[11px] font-medium">
                   <button
@@ -309,7 +330,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                     }`}
                   >
                     <PenTool className="w-3 h-3" />
-                    Gambar
+                    {t.sigDrawTab}
                   </button>
                   <button
                     type="button"
@@ -321,7 +342,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                     }`}
                   >
                     <Upload className="w-3 h-3" />
-                    Upload
+                    {t.sigUploadTab}
                   </button>
                 </div>
               </div>
@@ -342,16 +363,14 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                     className="w-full h-28 bg-white rounded-lg border border-dashed border-slate-300 cursor-crosshair touch-none"
                   />
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-slate-500">
-                      Goreskan tanda tangan di kotak putih di atas.
-                    </span>
+                    <span className="text-[11px] text-slate-500">{t.sigDrawHint}</span>
                     <button
                       type="button"
                       onClick={clearCanvas}
                       className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 hover:text-rose-700"
                     >
                       <Trash2 className="w-3 h-3" />
-                      Hapus TTD
+                      {t.sigClear}
                     </button>
                   </div>
                 </div>
@@ -361,11 +380,11 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                     {form.signatureUrl ? (
                       <img
                         src={form.signatureUrl}
-                        alt="Preview TTD"
+                        alt="Signature"
                         className="w-full h-full object-contain p-1"
                       />
                     ) : (
-                      <span className="text-[11px] text-slate-400">Belum ada</span>
+                      <span className="text-[11px] text-slate-400">-</span>
                     )}
                   </div>
                   <div className="flex-1 space-y-1.5">
@@ -383,7 +402,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        Pilih File TTD
+                        {t.chooseSig}
                       </button>
                       {form.signatureUrl && (
                         <button
@@ -392,13 +411,11 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          Hapus
+                          {t.remove}
                         </button>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500">
-                      Disarankan PNG transparan, maks. 1 MB.
-                    </p>
+                    <p className="text-[11px] text-slate-500">{t.sigHint}</p>
                     {sigError && (
                       <p className="text-[11px] text-rose-600">{sigError}</p>
                     )}
@@ -407,9 +424,58 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               )}
             </div>
 
+            {/* Stempel Toko */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+              <div className="w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                {form.stampUrl ? (
+                  <img
+                    src={form.stampUrl}
+                    alt="Stamp"
+                    className="w-full h-full object-contain p-1 -rotate-12"
+                  />
+                ) : (
+                  <Stamp className="w-6 h-6 text-slate-400" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <p className="text-xs font-semibold text-slate-900">{t.stampTitle}</p>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={stampFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleStampUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => stampFileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    {t.chooseStamp}
+                  </button>
+                  {form.stampUrl && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveStamp}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      {t.remove}
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500">{t.stampHint}</p>
+                {stampError && (
+                  <p className="text-[11px] text-rose-600">{stampError}</p>
+                )}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Teks Pengganti TTD (jika kosong)</span>
+                <span className={labelClass}>{t.sigShortLabel}</span>
                 <input
                   type="text"
                   value={form.signatureShort}
@@ -418,7 +484,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Nama Penandatangan</span>
+                <span className={labelClass}>{t.sigNameLabel}</span>
                 <input
                   type="text"
                   value={form.signatureName}
@@ -436,7 +502,7 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
               onClick={handleResetDefault}
               className="text-xs font-medium text-slate-500 hover:text-slate-800"
             >
-              Reset ke Default
+              {t.resetDefault}
             </button>
             <div className="flex items-center gap-2">
               <button
@@ -444,14 +510,14 @@ export default function BusinessSettingsModal({ isOpen, onClose, business, onSav
                 onClick={onClose}
                 className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Batal
+                {t.cancel}
               </button>
               <button
                 type="submit"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
               >
                 <Save className="w-3.5 h-3.5" />
-                Simpan Profil
+                {t.saveProfile}
               </button>
             </div>
           </div>

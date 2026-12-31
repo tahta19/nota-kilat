@@ -1,38 +1,43 @@
-import { Utensils } from 'lucide-react';
+import { Store } from 'lucide-react';
 
 export const formatRupiah = (num) => {
   const safe = Math.round(Number(num) || 0);
   return 'Rp ' + safe.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 };
 
-export const formatDateIndo = (isoDate) => {
+export const formatDateLocale = (isoDate, lang = 'id') => {
   if (!isoDate) return '-';
-  const months = [
+  const monthsId = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
     'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+  const monthsEn = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
   const parts = isoDate.split('-');
   if (parts.length !== 3) return isoDate;
   const [y, m, d] = parts;
-  return `${d} ${months[parseInt(m, 10) - 1] || m} ${y}`;
+  const list = lang === 'en' ? monthsEn : monthsId;
+  return `${d} ${list[parseInt(m, 10) - 1] || m} ${y}`;
 };
 
-export default function InvoicePreview({ data, totals, business }) {
+export default function InvoicePreview({ data, totals, business, lang, t }) {
   const statusStyles = {
     Lunas: {
       badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
       dot: 'bg-emerald-600',
-      label: 'LUNAS',
+      label: t.statusPaid.toUpperCase(),
     },
     DP: {
       badge: 'bg-amber-50 text-amber-700 border border-amber-200',
       dot: 'bg-amber-500',
-      label: 'DP',
+      label: t.statusDP.toUpperCase(),
     },
     'Belum Lunas': {
       badge: 'bg-rose-50 text-rose-700 border border-rose-200',
       dot: 'bg-rose-600',
-      label: 'BELUM LUNAS',
+      label: t.statusUnpaid.toUpperCase(),
     },
   };
 
@@ -40,7 +45,7 @@ export default function InvoicePreview({ data, totals, business }) {
 
   return (
     <section
-      aria-label="Pratinjau Invoice Langsung"
+      aria-label="Invoice Preview"
       className="w-full lg:w-[58%] lg:sticky lg:top-20 flex flex-col items-center print:w-full print:static print:block"
     >
       <article className="w-full max-w-[210mm] bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 invoice-paper-shadow p-4 sm:p-8 flex flex-col gap-5 sm:gap-6 print:min-h-[297mm] print:max-w-none print:rounded-none print:border-x-0 print:border-b-0 print:p-12">
@@ -55,12 +60,12 @@ export default function InvoicePreview({ data, totals, business }) {
                   className="w-full h-full object-contain p-1"
                 />
               ) : (
-                <Utensils className="w-5 h-5 text-slate-900" />
+                <Store className="w-5 h-5 text-slate-900" />
               )}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
               <h2 className="font-headline text-sm sm:text-base font-bold text-slate-900">
-                {business.name || 'Nama Usaha'}
+                {business.name || t.businessName}
               </h2>
               <p className="text-xs text-slate-600 max-w-xs leading-relaxed">
                 {business.address || '-'}
@@ -74,7 +79,7 @@ export default function InvoicePreview({ data, totals, business }) {
           <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-0 print:flex-col print:items-end print:border-0 print:pt-0">
             <div>
               <h1 className="font-headline text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-none">
-                INVOICE
+                {t.invoiceTitle}
               </h1>
               <span className="font-mono text-[11px] sm:text-xs font-medium text-slate-600 tabular-nums">
                 {data.invoiceNumber || 'INV/2026/12/0001'}
@@ -93,7 +98,7 @@ export default function InvoicePreview({ data, totals, business }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 print:grid-cols-2">
           <div className="flex flex-col gap-1">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              Ditagihkan Kepada
+              {t.billTo}
             </span>
             <p className="font-headline text-sm font-semibold text-slate-900">
               {data.clientName || '-'}
@@ -109,16 +114,16 @@ export default function InvoicePreview({ data, totals, business }) {
           <div className="flex flex-col sm:items-end print:items-end">
             <div className="grid grid-cols-2 sm:text-right gap-x-6 sm:gap-x-8 gap-y-1 p-3 sm:p-0 rounded-lg bg-slate-50 sm:bg-transparent border border-slate-100 sm:border-0 print:bg-transparent print:border-0 print:p-0 print:text-right">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Tanggal Terbit
+                {t.issueDate}
               </span>
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Jatuh Tempo
+                {t.dueDate}
               </span>
               <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
-                {formatDateIndo(data.issueDate)}
+                {formatDateLocale(data.issueDate, lang)}
               </span>
               <span className="font-mono text-xs font-medium text-slate-900 tabular-nums">
-                {formatDateIndo(data.dueDate)}
+                {formatDateLocale(data.dueDate, lang)}
               </span>
             </div>
           </div>
@@ -130,16 +135,16 @@ export default function InvoicePreview({ data, totals, business }) {
             <thead>
               <tr className="bg-slate-900 text-white">
                 <th className="px-3 sm:px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
-                  Deskripsi
+                  {t.tableDesc}
                 </th>
                 <th className="px-2 sm:px-3 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider w-14">
-                  Qty
+                  {t.tableQty}
                 </th>
                 <th className="px-2 sm:px-3 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider w-28">
-                  Harga
+                  {t.tablePrice}
                 </th>
                 <th className="px-3 sm:px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider w-32">
-                  Subtotal
+                  {t.tableSubtotal}
                 </th>
               </tr>
             </thead>
@@ -149,7 +154,7 @@ export default function InvoicePreview({ data, totals, business }) {
                 return (
                   <tr key={item.id}>
                     <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-slate-900">
-                      {item.desc || 'Item tanpa nama'}
+                      {item.desc || t.unnamedItem}
                     </td>
                     <td className="px-2 sm:px-3 py-2.5 sm:py-3 text-center font-mono text-xs text-slate-900 tabular-nums">
                       {item.qty || 0}
@@ -171,19 +176,23 @@ export default function InvoicePreview({ data, totals, business }) {
         <div className="flex justify-end">
           <div className="w-full sm:w-80 flex flex-col gap-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Subtotal</span>
+              <span className="text-slate-600">{t.subtotal}</span>
               <span className="font-mono text-slate-900 tabular-nums">
                 {formatRupiah(totals.subtotal)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Diskon ({totals.discPct}%)</span>
+              <span className="text-slate-600">
+                {lang === 'en' ? 'Discount' : 'Diskon'} ({totals.discPct}%)
+              </span>
               <span className="font-mono text-rose-600 tabular-nums">
                 - {formatRupiah(totals.discAmount)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">PPN ({totals.taxPct}%)</span>
+              <span className="text-slate-600">
+                {lang === 'en' ? 'Tax' : 'PPN'} ({totals.taxPct}%)
+              </span>
               <span className="font-mono text-slate-900 tabular-nums">
                 {formatRupiah(totals.taxAmount)}
               </span>
@@ -193,21 +202,21 @@ export default function InvoicePreview({ data, totals, business }) {
 
             <div className="flex items-center justify-between">
               <span className="font-headline text-sm font-semibold text-slate-900">
-                Total Tagihan
+                {t.totalAmount}
               </span>
               <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
                 {formatRupiah(totals.grandTotal)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">DP Dibayar</span>
+              <span className="text-slate-600">{t.dpPaidLabel}</span>
               <span className="font-mono text-emerald-700 tabular-nums">
                 - {formatRupiah(totals.dpPaid)}
               </span>
             </div>
 
             <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 text-white mt-1">
-              <span className="font-semibold">Sisa Tagihan</span>
+              <span className="font-semibold">{t.balanceDue}</span>
               <span className="font-mono text-sm font-bold tabular-nums">
                 {formatRupiah(totals.balance)}
               </span>
@@ -220,7 +229,7 @@ export default function InvoicePreview({ data, totals, business }) {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Rekening Pembayaran
+                {t.paymentAccount}
               </span>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-col gap-0.5">
                 <span className="font-headline text-sm font-semibold text-slate-900">
@@ -230,14 +239,14 @@ export default function InvoicePreview({ data, totals, business }) {
                   {business.bank.accountNumber}
                 </span>
                 <span className="text-xs text-slate-600">
-                  a.n. {business.bank.accountHolder}
+                  {t.accountHolderPrefix} {business.bank.accountHolder}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-1">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Syarat &amp; Ketentuan
+                {t.termsConditions}
               </span>
               <p className="text-xs text-slate-600 leading-relaxed">
                 {business.terms}
@@ -248,24 +257,32 @@ export default function InvoicePreview({ data, totals, business }) {
           <div className="flex flex-col justify-between gap-6">
             <div className="flex flex-col gap-1">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Catatan
+                {t.notesLabel}
               </span>
               <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
                 {data.notes || '-'}
               </p>
             </div>
 
-            <div className="flex flex-col sm:items-end print:items-end gap-1.5 pt-2">
-              <span className="text-xs text-slate-600">Hormat kami,</span>
-              <div className="h-16 w-40 border-b border-slate-300 flex items-end justify-center pb-1">
+            {/* Area Tanda Tangan + Stempel Overlapping di Kanan */}
+            <div className="flex flex-col sm:items-end print:items-end gap-1.5 pt-4">
+              <span className="text-xs text-slate-600">{t.regards}</span>
+              <div className="relative h-16 w-40 border-b border-slate-300 flex items-end justify-center pb-1">
+                {business.stampUrl && (
+                  <img
+                    src={business.stampUrl}
+                    alt="Stamp"
+                    className="pointer-events-none select-none absolute -right-4 -top-2 w-20 h-20 object-contain rotate-12 opacity-85 mix-blend-multiply z-10"
+                  />
+                )}
                 {business.signatureUrl ? (
                   <img
                     src={business.signatureUrl}
-                    alt="Tanda Tangan"
-                    className="max-h-14 max-w-full object-contain"
+                    alt="Signature"
+                    className="relative z-0 max-h-14 max-w-full object-contain"
                   />
                 ) : (
-                  <span className="text-xs text-slate-400 italic">
+                  <span className="relative z-0 text-xs text-slate-400 italic">
                     {business.signatureShort}
                   </span>
                 )}

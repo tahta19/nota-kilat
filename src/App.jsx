@@ -8,43 +8,55 @@ import {
   Settings,
 } from 'lucide-react';
 import { BUSINESS_CONFIG } from './config/businessConfig';
+import { TRANSLATIONS } from './config/translations';
 import InvoiceForm from './components/InvoiceForm';
-import InvoicePreview, { formatRupiah, formatDateIndo } from './components/InvoicePreview';
+import InvoicePreview, { formatRupiah, formatDateLocale } from './components/InvoicePreview';
 import BusinessSettingsModal from './components/BusinessSettingsModal';
 
 const BUSINESS_STORAGE_KEY = 'nota-kilat-business-v1';
+const LANG_STORAGE_KEY = 'nota-kilat-lang-v1';
 
 const INITIAL_STATE = {
-  invoiceNumber: 'INV/2026/12/0042',
-  status: 'DP',
+  invoiceNumber: 'INV/2026/12/0001',
+  status: 'Belum Lunas',
   issueDate: '2026-12-31',
   dueDate: '2027-01-07',
-  clientName: 'PT Sinar Karya Nusantara',
-  clientPhone: '0813-4421-9088',
-  clientAddress:
-    'Gedung Graha Pratama Lt. 5, Jl. MT Haryono Kav. 15, Jakarta Selatan',
-  items: [
-    { id: 1, desc: 'Nasi Box Ayam Bakar Madu (Paket Premium)', qty: 50, price: 38000 },
-    { id: 2, desc: 'Snack Box Meeting (3 Kue + Air Mineral)', qty: 50, price: 18000 },
-    { id: 3, desc: 'Prasmanan Coffee Break Sore', qty: 1, price: 650000 },
-  ],
-  discount: 5,
-  tax: 11,
-  dp: 1500000,
-  notes:
-    'Pengiriman tiba pukul 11.30 WIB di lobi utama. Mohon konfirmasi bukti transfer via WhatsApp.',
+  clientName: '',
+  clientPhone: '',
+  clientAddress: '',
+  items: [{ id: 1, desc: 'Produk / Jasa 1', qty: 1, price: 0 }],
+  discount: 0,
+  tax: 0,
+  dp: 0,
+  notes: '',
 };
 
 const getInitialBusiness = () => {
   try {
     const saved = localStorage.getItem(BUSINESS_STORAGE_KEY);
     if (saved) {
-      return { ...BUSINESS_CONFIG, logoUrl: '', signatureUrl: '', ...JSON.parse(saved) };
+      return {
+        ...BUSINESS_CONFIG,
+        logoUrl: '',
+        signatureUrl: '',
+        stampUrl: '',
+        ...JSON.parse(saved),
+      };
     }
   } catch {
     // ignore storage errors
   }
-  return { ...BUSINESS_CONFIG, logoUrl: '', signatureUrl: '' };
+  return { ...BUSINESS_CONFIG, logoUrl: '', signatureUrl: '', stampUrl: '' };
+};
+
+const getInitialLang = () => {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'id' || saved === 'en') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'id';
 };
 
 const normalizePhoneWA = (raw) => {
@@ -56,11 +68,14 @@ const normalizePhoneWA = (raw) => {
 };
 
 export default function App() {
+  const [lang, setLang] = useState(getInitialLang);
+  const t = TRANSLATIONS[lang];
+
   const [business, setBusiness] = useState(getInitialBusiness);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [data, setData] = useState(INITIAL_STATE);
   const [toast, setToast] = useState(null);
-  const nextIdRef = useRef(4);
+  const nextIdRef = useRef(2);
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -70,6 +85,14 @@ export default function App() {
       // ignore quota errors
     }
   }, [business]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // ignore storage errors
+    }
+  }, [lang]);
 
   const showToast = (message) => {
     setToast(message);
@@ -123,14 +146,19 @@ export default function App() {
       ...prev,
       items: [
         ...prev.items,
-        { id: newId, desc: 'Tambahan Menu Catering', qty: 10, price: 25000 },
+        {
+          id: newId,
+          desc: lang === 'en' ? 'New Item / Service' : 'Item / Jasa Baru',
+          qty: 1,
+          price: 0,
+        },
       ],
     }));
   };
 
   const handleRemoveItem = (id) => {
     if (data.items.length <= 1) {
-      showToast('Minimal harus ada 1 item dalam invoice.');
+      showToast(t.minOneItem);
       return;
     }
     setData((prev) => ({
@@ -144,34 +172,60 @@ export default function App() {
       ...INITIAL_STATE,
       items: INITIAL_STATE.items.map((i) => ({ ...i })),
     });
-    nextIdRef.current = 4;
-    showToast('Formulir dikembalikan ke data awal.');
+    nextIdRef.current = 2;
+    showToast(t.toastReset);
   };
 
   const handleSaveBusiness = (updatedBusiness) => {
     setBusiness(updatedBusiness);
-    showToast('Profil toko berhasil disimpan!');
+    showToast(t.toastProfileSaved);
   };
 
   const handleWhatsApp = () => {
     const waNumber = normalizePhoneWA(data.clientPhone);
-    const text = [
-      `Halo ${data.clientName || 'Kak'},`,
-      `Berikut rincian invoice dari *${business.name}*:`,
-      ``,
-      `No. Invoice: ${data.invoiceNumber}`,
-      `Status: *${data.status.toUpperCase()}*`,
-      `Jatuh Tempo: ${formatDateIndo(data.dueDate)}`,
-      `Total Tagihan: *${formatRupiah(totals.grandTotal)}*`,
-      `DP Dibayar: ${formatRupiah(totals.dpPaid)}`,
-      `Sisa Tagihan: *${formatRupiah(totals.balance)}*`,
-      ``,
-      `Pembayaran dapat ditransfer ke:`,
-      `${business.bank.name} - ${business.bank.accountNumber}`,
-      `a.n. ${business.bank.accountHolder}`,
-      ``,
-      `Terima kasih!`,
-    ].join('\n');
+    const statusLabel =
+      data.status === 'Lunas'
+        ? t.statusPaid
+        : data.status === 'DP'
+          ? t.statusDP
+          : t.statusUnpaid;
+
+    const text =
+      lang === 'en'
+        ? [
+            `Hello ${data.clientName || 'there'},`,
+            `Here is your invoice from *${business.name}*:`,
+            ``,
+            `Invoice No.: ${data.invoiceNumber}`,
+            `Status: *${statusLabel.toUpperCase()}*`,
+            `Due Date: ${formatDateLocale(data.dueDate, 'en')}`,
+            `Total Amount: *${formatRupiah(totals.grandTotal)}*`,
+            `Down Payment: ${formatRupiah(totals.dpPaid)}`,
+            `Balance Due: *${formatRupiah(totals.balance)}*`,
+            ``,
+            `Please transfer payment to:`,
+            `${business.bank.name} - ${business.bank.accountNumber}`,
+            `Account Name: ${business.bank.accountHolder}`,
+            ``,
+            `Thank you!`,
+          ].join('\n')
+        : [
+            `Halo ${data.clientName || 'Kak'},`,
+            `Berikut rincian invoice dari *${business.name}*:`,
+            ``,
+            `No. Invoice: ${data.invoiceNumber}`,
+            `Status: *${statusLabel.toUpperCase()}*`,
+            `Jatuh Tempo: ${formatDateLocale(data.dueDate, 'id')}`,
+            `Total Tagihan: *${formatRupiah(totals.grandTotal)}*`,
+            `DP Dibayar: ${formatRupiah(totals.dpPaid)}`,
+            `Sisa Tagihan: *${formatRupiah(totals.balance)}*`,
+            ``,
+            `Pembayaran dapat ditransfer ke:`,
+            `${business.bank.name} - ${business.bank.accountNumber}`,
+            `a.n. ${business.bank.accountHolder}`,
+            ``,
+            `Terima kasih!`,
+          ].join('\n');
 
     const url = waNumber
       ? `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`
@@ -221,34 +275,60 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Language Toggle ID | EN */}
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
+              <button
+                type="button"
+                onClick={() => setLang('id')}
+                className={`px-2 py-1 rounded-md transition-colors ${
+                  lang === 'id'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2 py-1 rounded-md transition-colors ${
+                  lang === 'en'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
               className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold hover:bg-slate-200/70 transition-colors"
-              aria-label="Profil Toko"
+              aria-label={t.profileBtn}
             >
               <Settings className="w-4 h-4 text-slate-600" />
-              <span className="hidden md:inline">Profil Toko</span>
+              <span className="hidden md:inline">{t.profileBtn}</span>
             </button>
 
             <button
               type="button"
               onClick={handleReset}
               className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-lg bg-white text-slate-800 border border-slate-200 text-xs font-semibold hover:bg-slate-100 transition-colors"
-              aria-label="Reset"
+              aria-label={t.resetBtn}
             >
               <RotateCcw className="w-4 h-4 text-slate-600" />
-              <span className="hidden md:inline">Reset</span>
+              <span className="hidden md:inline">{t.resetBtn}</span>
             </button>
 
             <button
               type="button"
               onClick={handleWhatsApp}
               className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-lg bg-green-50 text-green-700 border border-green-200 text-xs font-semibold hover:bg-green-100 transition-colors"
-              aria-label="Kirim WhatsApp"
+              aria-label={t.waBtn}
             >
               <MessageCircle className="w-4 h-4" />
-              <span className="hidden sm:inline">Kirim WhatsApp</span>
+              <span className="hidden sm:inline">{t.waBtn}</span>
             </button>
 
             <button
@@ -257,8 +337,8 @@ export default function App() {
               className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
             >
               <Printer className="w-4 h-4" />
-              <span className="hidden sm:inline">Download PDF / Cetak</span>
-              <span className="sm:hidden">PDF</span>
+              <span className="hidden sm:inline">{t.pdfBtn}</span>
+              <span className="sm:hidden">{t.pdfBtnShort}</span>
             </button>
           </div>
         </div>
@@ -269,12 +349,19 @@ export default function App() {
         <div className="flex flex-col lg:flex-row items-start gap-5 sm:gap-6 print:block">
           <InvoiceForm
             data={data}
+            t={t}
             onFieldChange={handleFieldChange}
             onItemChange={handleItemChange}
             onAddItem={handleAddItem}
             onRemoveItem={handleRemoveItem}
           />
-          <InvoicePreview data={data} totals={totals} business={business} />
+          <InvoicePreview
+            data={data}
+            totals={totals}
+            business={business}
+            lang={lang}
+            t={t}
+          />
         </div>
       </main>
 
@@ -284,6 +371,7 @@ export default function App() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         business={business}
+        t={t}
         onSave={handleSaveBusiness}
       />
 

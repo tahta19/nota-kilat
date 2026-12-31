@@ -1,7 +1,7 @@
 import {
   ReceiptText,
   User,
-  UtensilsCrossed,
+  Package,
   Plus,
   Trash2,
   Wallet,
@@ -10,6 +10,7 @@ import {
 
 export default function InvoiceForm({
   data,
+  t,
   onFieldChange,
   onItemChange,
   onAddItem,
@@ -21,7 +22,7 @@ export default function InvoiceForm({
 
   return (
     <section
-      aria-label="Formulir Pembuatan Invoice"
+      aria-label={t.transactionDetails}
       className="w-full lg:w-[42%] flex flex-col gap-4 print:hidden"
     >
       {/* Section 1: Detail Transaksi */}
@@ -30,15 +31,15 @@ export default function InvoiceForm({
           <div className="flex items-center gap-2">
             <ReceiptText className="w-4 h-4 text-slate-600" />
             <h2 className="font-headline text-sm font-semibold text-slate-900">
-              Detail Transaksi
+              {t.transactionDetails}
             </h2>
           </div>
-          <span className="text-xs font-medium text-slate-400">Otomatis</span>
+          <span className="text-xs font-medium text-slate-400">{t.auto}</span>
         </header>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>Nomor Invoice</span>
+            <span className={labelClass}>{t.invoiceNumber}</span>
             <input
               type="text"
               value={data.invoiceNumber}
@@ -48,20 +49,20 @@ export default function InvoiceForm({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>Status Pembayaran</span>
+            <span className={labelClass}>{t.paymentStatus}</span>
             <select
               value={data.status}
               onChange={(e) => onFieldChange('status', e.target.value)}
               className={inputClass}
             >
-              <option value="Belum Lunas">Belum Lunas</option>
-              <option value="DP">DP</option>
-              <option value="Lunas">Lunas</option>
+              <option value="Belum Lunas">{t.statusUnpaid}</option>
+              <option value="DP">{t.statusDP}</option>
+              <option value="Lunas">{t.statusPaid}</option>
             </select>
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>Tanggal Terbit</span>
+            <span className={labelClass}>{t.issueDate}</span>
             <input
               type="date"
               value={data.issueDate}
@@ -71,7 +72,7 @@ export default function InvoiceForm({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>Jatuh Tempo</span>
+            <span className={labelClass}>{t.dueDate}</span>
             <input
               type="date"
               value={data.dueDate}
@@ -87,24 +88,24 @@ export default function InvoiceForm({
         <header className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <User className="w-4 h-4 text-slate-600" />
           <h2 className="font-headline text-sm font-semibold text-slate-900">
-            Info Klien
+            {t.clientInfo}
           </h2>
         </header>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>Nama Klien / Instansi</span>
+            <span className={labelClass}>{t.clientName}</span>
             <input
               type="text"
               value={data.clientName}
               onChange={(e) => onFieldChange('clientName', e.target.value)}
-              placeholder="Nama penerima tagihan"
+              placeholder={t.clientNamePlaceholder}
               className={inputClass}
             />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>No. Telepon / WhatsApp</span>
+            <span className={labelClass}>{t.clientPhone}</span>
             <input
               type="tel"
               inputMode="tel"
@@ -116,29 +117,29 @@ export default function InvoiceForm({
           </label>
 
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className={labelClass}>Alamat Pengiriman / Penagihan</span>
+            <span className={labelClass}>{t.clientAddress}</span>
             <textarea
               rows={2}
               value={data.clientAddress}
               onChange={(e) => onFieldChange('clientAddress', e.target.value)}
-              placeholder="Alamat lengkap klien"
+              placeholder={t.clientAddressPlaceholder}
               className={`${inputClass} resize-none`}
             />
           </label>
         </div>
       </article>
 
-      {/* Section 3: Rincian Item / Jasa */}
+      {/* Section 3: Rincian Item */}
       <article className="bg-white rounded-xl border border-slate-200/80 p-5 flex flex-col gap-4">
         <header className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <UtensilsCrossed className="w-4 h-4 text-slate-600" />
+            <Package className="w-4 h-4 text-slate-600" />
             <h2 className="font-headline text-sm font-semibold text-slate-900">
-              Rincian Item / Jasa
+              {t.itemDetails}
             </h2>
           </div>
           <span className="font-mono text-xs text-slate-400 tabular-nums">
-            {data.items.length} item
+            {t.itemCount(data.items.length)}
           </span>
         </header>
 
@@ -151,20 +152,20 @@ export default function InvoiceForm({
               <div className="flex items-start justify-between gap-2">
                 <label className="flex-1 flex flex-col gap-1">
                   <span className="text-xs font-medium text-slate-600">
-                    Deskripsi Item {index + 1}
+                    {t.itemDescLabel(index + 1)}
                   </span>
                   <input
                     type="text"
                     value={item.desc}
                     onChange={(e) => onItemChange(item.id, 'desc', e.target.value)}
-                    placeholder="Nama menu atau jasa"
+                    placeholder={t.itemDescPlaceholder}
                     className={inputClass}
                   />
                 </label>
                 <button
                   type="button"
                   onClick={() => onRemoveItem(item.id)}
-                  aria-label="Hapus item"
+                  aria-label={t.deleteItemAria}
                   className="mt-5 inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -173,7 +174,7 @@ export default function InvoiceForm({
 
               <div className="grid grid-cols-3 gap-2.5">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-medium text-slate-600">Qty</span>
+                  <span className="text-xs font-medium text-slate-600">{t.qty}</span>
                   <input
                     type="number"
                     min="1"
@@ -188,7 +189,7 @@ export default function InvoiceForm({
 
                 <label className="col-span-2 flex flex-col gap-1">
                   <span className="text-xs font-medium text-slate-600">
-                    Harga Satuan (IDR)
+                    {t.unitPrice}
                   </span>
                   <div className="relative flex items-center">
                     <span className="absolute left-3 font-mono text-xs text-slate-400">
@@ -218,7 +219,7 @@ export default function InvoiceForm({
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-800 text-xs font-semibold hover:bg-slate-100 transition-colors"
         >
           <Plus className="w-4 h-4 text-slate-600" />
-          Tambah Item
+          {t.addItem}
         </button>
       </article>
 
@@ -227,13 +228,13 @@ export default function InvoiceForm({
         <header className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <Wallet className="w-4 h-4 text-slate-600" />
           <h2 className="font-headline text-sm font-semibold text-slate-900">
-            Potongan &amp; Pembayaran
+            {t.discountsPayments}
           </h2>
         </header>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>Diskon (%)</span>
+            <span className={labelClass}>{t.discount}</span>
             <input
               type="number"
               min="0"
@@ -246,7 +247,7 @@ export default function InvoiceForm({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>PPN (%)</span>
+            <span className={labelClass}>{t.tax}</span>
             <input
               type="number"
               min="0"
@@ -259,7 +260,7 @@ export default function InvoiceForm({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className={labelClass}>DP Dibayar (IDR)</span>
+            <span className={labelClass}>{t.dpPaid}</span>
             <div className="relative flex items-center">
               <span className="absolute left-3 font-mono text-xs text-slate-400">
                 Rp
@@ -278,12 +279,12 @@ export default function InvoiceForm({
         </div>
 
         <label className="flex flex-col gap-1">
-          <span className={labelClass}>Catatan Transaksi</span>
+          <span className={labelClass}>{t.notes}</span>
           <textarea
             rows={2}
             value={data.notes}
             onChange={(e) => onFieldChange('notes', e.target.value)}
-            placeholder="Tambahkan catatan pengiriman atau instruksi khusus"
+            placeholder={t.notesPlaceholder}
             className={`${inputClass} resize-none`}
           />
         </label>
@@ -292,7 +293,7 @@ export default function InvoiceForm({
       {/* Info Badge */}
       <div className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600">
         <ShieldCheck className="w-4 h-4 shrink-0" />
-        <span className="text-xs">Profil toko &amp; rekening bank diatur otomatis</span>
+        <span className="text-xs text-center">{t.autoProfileBadge}</span>
       </div>
     </section>
   );
