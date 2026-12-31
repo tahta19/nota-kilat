@@ -1,15 +1,15 @@
 export const BUSINESS_CONFIG = {
   appName: 'Nota Kilat',
-  name: 'Dapur Rasa Catering',
-  address: 'Jl. Kemang Selatan No. 48, Jakarta Selatan 12560',
-  whatsapp: '0812-8890-4521',
+  name: 'Nama Usaha Anda',
+  address: 'Alamat lengkap usaha Anda',
+  whatsapp: '08xx-xxxx-xxxx',
   bank: {
-    name: 'Bank BCA',
-    accountNumber: '5420-8812-90',
-    accountHolder: 'Dapur Rasa Catering',
+    name: 'Nama Bank',
+    accountNumber: '0000-0000-00',
+    accountHolder: 'Atas Nama Rekening',
   },
   terms:
-    'Pembatalan maksimal H-2 acara. Pelunasan wajib diselesaikan paling lambat pada tanggal jatuh tempo.',
-  signatureShort: 'Dapur Rasa',
-  signatureName: 'Admin Dapur Rasa Catering',
+    'Pembayaran wajib diselesaikan paling lambat pada tanggal jatuh tempo.',
+  signatureShort: 'Tanda Tangan',
+  signatureName: 'Admin / Pemilik Usaha',
 };
