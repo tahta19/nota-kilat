@@ -48,7 +48,18 @@ export default function InvoicePreview({ data, totals, business, lang, t }) {
       aria-label="Invoice Preview"
       className="w-full lg:w-[58%] lg:sticky lg:top-20 flex flex-col items-center print:w-full print:static print:block"
     >
-      <article className="w-full max-w-[210mm] bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 invoice-paper-shadow p-4 sm:p-8 flex flex-col gap-5 sm:gap-6 print:min-h-[297mm] print:max-w-none print:rounded-none print:border-x-0 print:border-b-0 print:p-12">
+      {/* Label Penanda Area Preview (disembunyikan saat print) */}
+      <div className="w-full max-w-[210mm] mb-2.5 flex items-center justify-between px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 print:hidden">
+        <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 uppercase tracking-wider">
+          <span className="w-2 h-2 rounded-full bg-emerald-600" />
+          {t.previewBadge}
+        </span>
+        <span className="text-[11px] text-emerald-700/80 font-medium">
+          {t.previewHint}
+        </span>
+      </div>
+
+      <article className="w-full max-w-[210mm] bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 shadow-xl shadow-slate-300/60 invoice-paper-shadow p-4 sm:p-8 flex flex-col gap-5 sm:gap-6 print:min-h-[297mm] print:max-w-none print:rounded-none print:border-x-0 print:border-b-0 print:shadow-none print:p-12">
         {/* Header */}
         <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 sm:pb-6 border-b border-slate-200 print:flex-row print:items-start">
           <div className="flex items-start gap-3 sm:gap-4">

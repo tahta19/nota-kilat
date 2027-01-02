@@ -6,6 +6,46 @@ export const TRANSLATIONS = {
     waBtn: 'Kirim WhatsApp',
     pdfBtn: 'Download PDF / Cetak',
     pdfBtnShort: 'PDF',
+    helpBtnAria: 'Panduan',
+
+    // UX Mode Badges
+    editModeBadge: 'Mode Edit · Formulir',
+    editModeHint: 'Otomatis ubah preview',
+    previewBadge: 'Pratinjau Kertas A4',
+    previewHint: 'Siap cetak menjadi PDF',
+
+    // Onboarding Modal
+    onboardingTitle: 'Selamat Datang di Nota Kilat!',
+    onboardingSubtitle:
+      'Buat invoice A4 profesional dalam hitungan detik. Mau lihat panduan singkat cara pakainya?',
+    onboardingBadge: 'Panduan Singkat',
+    onboardingSkip: 'Lewati Saja',
+    onboardingStart: 'Mulai Tutorial',
+    onboardingBack: 'Kembali',
+    onboardingNext: 'Lanjut',
+    onboardingDone: 'Mengerti, Mulai!',
+    onboardingSteps: [
+      {
+        title: '1. Atur Profil Toko, TTD & Stempel',
+        desc: 'Klik menu "Profil Toko" di navbar atas untuk mengisi nama usaha, rekening bank, upload logo, tanda tangan (gambar langsung atau upload), serta stempel opsional.',
+        tip: 'Semua data tersimpan aman di browser Anda (localStorage).',
+      },
+      {
+        title: '2. Isi Data di Panel Form (Kiri)',
+        desc: 'Panel sebelah kiri adalah area edit. Masukkan nomor invoice, data klien, rincian item, diskon, PPN, hingga DP.',
+        tip: 'Gunakan tombol ID | EN di atas untuk ganti bahasa kapan saja.',
+      },
+      {
+        title: '3. Cek Hasil di Pratinjau A4 (Kanan)',
+        desc: 'Setiap perubahan langsung muncul di kertas A4 sebelah kanan. Tampilan ini adalah hasil akhir yang akan tercetak menjadi PDF.',
+        tip: 'Stempel otomatis menimpa sedikit area tanda tangan agar terlihat asli.',
+      },
+      {
+        title: '4. Simpan PDF & Kirim ke WhatsApp',
+        desc: 'Klik "Download PDF / Cetak" untuk menyimpan file PDF A4 yang tajam, lalu klik "Kirim WhatsApp" untuk membuat draf pesan tagihan otomatis.',
+        tip: 'Setelah itu, tinggal lampirkan file PDF-nya di chat WhatsApp klien.',
+      },
+    ],
 
     // Form sections
     transactionDetails: 'Detail Transaksi',
@@ -102,6 +142,46 @@ export const TRANSLATIONS = {
     waBtn: 'Send WhatsApp',
     pdfBtn: 'Download PDF / Print',
     pdfBtnShort: 'PDF',
+    helpBtnAria: 'Show Tutorial',
+
+    // UX Mode Badges
+    editModeBadge: 'Edit Mode · Form',
+    editModeHint: 'Auto-updates preview',
+    previewBadge: 'Live A4 Preview',
+    previewHint: 'Print-ready PDF layout',
+
+    // Onboarding Modal
+    onboardingTitle: 'Welcome to Nota Kilat!',
+    onboardingSubtitle:
+      'Create professional A4 invoices in seconds. Would you like a quick 1-minute tour of how it works?',
+    onboardingBadge: 'Quick Guide',
+    onboardingSkip: 'Skip Tour',
+    onboardingStart: 'Start Tutorial',
+    onboardingBack: 'Back',
+    onboardingNext: 'Next',
+    onboardingDone: 'Got It, Start!',
+    onboardingSteps: [
+      {
+        title: '1. Set Up Your Business Profile',
+        desc: 'Click "Business Profile" in the top navbar to enter your store name, bank account, logo, digital signature (draw or upload), and optional stamp.',
+        tip: 'All data is saved locally in your browser (localStorage).',
+      },
+      {
+        title: '2. Fill Out the Form (Left Panel)',
+        desc: 'The left panel is your editing workspace. Enter invoice number, client details, items, discounts, taxes, and down payment (DP).',
+        tip: 'Use the ID | EN toggle in the navbar to switch languages anytime.',
+      },
+      {
+        title: '3. Live A4 Preview (Right Panel)',
+        desc: 'Every change appears instantly on the A4 paper preview on the right. What you see here is exactly what will be printed.',
+        tip: 'Stamps automatically overlap slightly with the signature area.',
+      },
+      {
+        title: '4. Export PDF & Send via WhatsApp',
+        desc: 'Click "Download PDF / Print" to save a crisp A4 PDF, then click "Send WhatsApp" to open a pre-filled billing message draft for your client.',
+        tip: 'Attach the downloaded PDF manually in the WhatsApp chat.',
+      },
+    ],
 
     // Form sections
     transactionDetails: 'Transaction Details',

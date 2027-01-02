@@ -6,15 +6,21 @@ import {
   Printer,
   CheckCircle2,
   Settings,
+  HelpCircle,
 } from 'lucide-react';
 import { BUSINESS_CONFIG } from './config/businessConfig';
 import { TRANSLATIONS } from './config/translations';
 import InvoiceForm from './components/InvoiceForm';
-import InvoicePreview, { formatRupiah, formatDateLocale } from './components/InvoicePreview';
+import InvoicePreview, {
+  formatRupiah,
+  formatDateLocale,
+} from './components/InvoicePreview';
 import BusinessSettingsModal from './components/BusinessSettingsModal';
+import OnboardingModal from './components/OnboardingModal';
 
 const BUSINESS_STORAGE_KEY = 'nota-kilat-business-v1';
 const LANG_STORAGE_KEY = 'nota-kilat-lang-v1';
+const ONBOARDING_STORAGE_KEY = 'nota-kilat-onboarding-v1';
 
 const INITIAL_STATE = {
   invoiceNumber: 'INV/2026/12/0001',
@@ -73,6 +79,13 @@ export default function App() {
 
   const [business, setBusiness] = useState(getInitialBusiness);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(() => {
+    try {
+      return localStorage.getItem(ONBOARDING_STORAGE_KEY) !== 'done';
+    } catch {
+      return true;
+    }
+  });
   const [data, setData] = useState(INITIAL_STATE);
   const [toast, setToast] = useState(null);
   const nextIdRef = useRef(2);
@@ -93,6 +106,15 @@ export default function App() {
       // ignore storage errors
     }
   }, [lang]);
+
+  const handleCloseOnboarding = () => {
+    setIsOnboardingOpen(false);
+    try {
+      localStorage.setItem(ONBOARDING_STORAGE_KEY, 'done');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const showToast = (message) => {
     setToast(message);
@@ -242,7 +264,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-200/60 print:bg-white">
+    <div className="min-h-screen flex flex-col bg-slate-100 print:bg-white">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs print:hidden">
         <div className="max-w-360 mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -300,6 +322,17 @@ export default function App() {
                 EN
               </button>
             </div>
+
+            {/* Tombol Panduan / Onboarding */}
+            <button
+              type="button"
+              onClick={() => setIsOnboardingOpen(true)}
+              className="inline-flex items-center justify-center p-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors"
+              aria-label={t.helpBtnAria}
+              title={t.helpBtnAria}
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
 
             <button
               type="button"
@@ -373,6 +406,13 @@ export default function App() {
         business={business}
         t={t}
         onSave={handleSaveBusiness}
+      />
+
+      {/* Modal Onboarding / Tutorial */}
+      <OnboardingModal
+        isOpen={isOnboardingOpen}
+        onClose={handleCloseOnboarding}
+        t={t}
       />
 
       {/* Toast */}
